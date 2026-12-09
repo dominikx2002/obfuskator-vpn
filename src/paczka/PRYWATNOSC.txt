@@ -19,6 +19,10 @@ Jakie dane trafiają na serwer i po co
 Czego serwer NIE zapisuje: odwiedzanych stron, adresów, z którymi się łączysz,
 ani treści ruchu (proxy Xray działa bez logu dostępu).
 
+Ruch do serwerów gier Riot Games oraz ruch UDP serwer wysyła dalej przez
+Cloudflare WARP (Riot blokuje adresy serwerowni). Dla tego ruchu Cloudflare
+widzi adres serwera Obfuskator VPN i cel połączenia, nie Twój adres IP.
+
 Logi techniczne: dziennik systemowy serwera zapisuje zdarzenia kont
 (rejestracja, logowanie, wylogowanie – z adresem e-mail i godziną), a serwer WWW
 standardowy log zapytań (godzina; adres IP to adres Cloudflare, nie Twój).

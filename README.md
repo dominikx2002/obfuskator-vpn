@@ -44,6 +44,9 @@ v2rayN, ale wymagał ręcznej pracy:
 - Klucz ECH jest pobierany w tle kilkoma drogami. Ostatni dobry klucz jest zapisywany,
   więc rotacja kluczy w Cloudflare nie zrywa połączenia.
 - Cały ruch idzie przez TUN (StrictRoute), a QUIC jest blokowany, żeby ruch wracał do TCP w tunelu.
+- Gry Riot (TFT, League of Legends) i cały ruch UDP wychodzą z serwera przez Cloudflare WARP,
+  bo Riot blokuje adresy serwerowni. Kreator Mikrus włącza to sam, na działającym serwerze
+  wystarczy [server/deploy/dodaj_warp.sh](server/deploy/dodaj_warp.sh).
 - Jedno kliknięcie: bez ręcznej konfiguracji routingu, adresów i kluczy jak w v2rayN.
 - **Własny serwer bez konta:** wklej link `vless://` z dowolnego VPS-a za Cloudflare
   albo użyj kreatora dla Mikrusa. Aplikacja wygeneruje jedną komendę do wklejenia w SSH,
