@@ -41,7 +41,9 @@ def build(old_clients):
         "policy": {"levels": {"0": {"statsUserUplink": True, "statsUserDownlink": True}}},
         # jeden resolver z pamiecia podreczna dla routingu i wyjscia direct - domena
         # nie moze dla routingu wskazywac na publiczny adres, a dla polaczenia na 127.0.0.1
-        "dns": {"servers": ["localhost"], "queryStrategy": "UseIP"},
+        # DNS przez wbudowanego klienta Xray do 1.1.1.1 / 8.8.8.8: "localhost" (resolver Go)
+        # gubil zapytania do DNS Hetznera i czekal 5 s na timeout przy kazdym polaczeniu
+        "dns": {"servers": ["1.1.1.1", "8.8.8.8", "localhost"], "queryStrategy": "UseIP"},
         "inbounds": [
             ws_inbound("vpn", VPN_PORT, VPN_PATH, old_clients),
             ws_inbound("guest", GUEST_PORT, GUEST_PATH,

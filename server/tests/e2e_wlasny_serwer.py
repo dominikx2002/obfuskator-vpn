@@ -101,7 +101,7 @@ def main():
     check("xray -test: config VPS-a z kreatora", xray_test(cfg))
     check("config: bez logu polaczen", cfg["log"].get("access") == "none")
     check("ProxyPass na sciezke i port Xray",
-          f'ProxyPass \\"$WSPATH\\" \\"http://127.0.0.1:$PORT$WSPATH\\" upgrade=websocket' in script
+          'ProxyPass \\"$WSPATH\\" \\"http://127.0.0.1:$PORT$WSPATH\\" upgrade=websocket' in script
           and f"WSPATH='{WSPATH}'" in script)
     cmd = app.own_install_command(script)
     b64 = re.search(r"echo '([^']+)'", cmd).group(1)
@@ -139,6 +139,8 @@ def main():
     print("== połączenie przez lokalny 'VPS' z configiem z kreatora")
     srv = json.loads(json.dumps(cfg))
     srv["inbounds"][0]["port"] = 10950
+    # lokalny "VPS" stoi w sieci testowej, ktora moze blokowac DNS do 1.1.1.1/8.8.8.8
+    srv["dns"]["servers"] = ["localhost"]
     spawn(srv, "vps.log")
     s = dict(app.DEFAULTS)
     s.update(socks_port=10918, api_port=10960, ech_direct_port=10956, ech_router_port=10957)

@@ -814,7 +814,9 @@ def own_server_config(uuid: str, path: str) -> dict:
     bez dostepu z tunelu do uslug serwera, sieci lokalnej i portu 25."""
     return {
         "log": {"loglevel": "warning", "access": "none"},
-        "dns": {"servers": ["localhost"], "queryStrategy": "UseIP"},
+        # DNS przez klienta Xray do 1.1.1.1 / 8.8.8.8 - "localhost" (resolver Go) potrafi czekać
+        # 5 s na timeout przy każdym połączeniu
+        "dns": {"servers": ["1.1.1.1", "8.8.8.8", "localhost"], "queryStrategy": "UseIP"},
         "inbounds": [{"tag": "vpn", "listen": "127.0.0.1", "port": OWN_XRAY_PORT,
                       "protocol": "vless",
                       "settings": {"clients": [{"id": uuid}], "decryption": "none"},
