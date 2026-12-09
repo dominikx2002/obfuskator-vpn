@@ -75,6 +75,22 @@ def build(old_clients):
     }
 
 
+def keep_warp(old, cfg):
+    """Przenosi wyjscie Cloudflare WARP (dodaj_warp.sh) ze starego configu - bez tego
+    przebudowa configu cicho wylaczalaby WARP i Riot znow blokowalby adres serwera."""
+    warp = [o for o in old.get("outbounds", []) if o.get("tag") == "warp"]
+    rules = [r for r in old.get("routing", {}).get("rules", [])
+             if str(r.get("ruleTag", "")).startswith("warp")]
+    if not warp:
+        return
+    cfg["outbounds"] += warp
+    new_rules = cfg["routing"]["rules"]
+    pos = max([i + 1 for i, r in enumerate(new_rules)
+               if r.get("outboundTag") in ("block", "login-api")] or [0])
+    cfg["routing"]["rules"] = new_rules[:pos] + rules + new_rules[pos:]
+    print(f"Przeniesiono WARP (reguly: {len(rules)})", file=sys.stderr)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("old_config", nargs="?", help="obecny config.json (klienci do zachowania)")
@@ -88,7 +104,10 @@ def main():
             if ib.get("port") == VPN_PORT:
                 # bez "email" - akvpn-api nigdy ich nie usunie, zostaja do --drop-old
                 clients = [{"id": c["id"]} for c in ib["settings"]["clients"]]
-    json.dump(build(clients), sys.stdout, indent=2)
+    cfg = build(clients)
+    if a.old_config:
+        keep_warp(old, cfg)
+    json.dump(cfg, sys.stdout, indent=2)
     sys.stdout.write("\n")
     print(f"Przeniesiono starych klientow: {len(clients)}", file=sys.stderr)
 
